@@ -25,7 +25,7 @@ function report(){
  return '<p>DMG / s · '+Object.entries(p.damage).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+(v/Math.max(1,t)).toFixed(1)).join(' · ')+'</p>'
 }
 function runInit(){
- Object.assign(p,{damage:{},banned:new Set(),rolls:3,jumps:0,gate:0,nextEvent:23,underground:false})
+ Object.assign(p,{waveAt:16,hostile:[],damage:{},banned:new Set(),rolls:3,jumps:0,gate:0,nextEvent:23,underground:false})
  p.max+=5*legacy.prestige;p.hp=p.max;p.dmg+=Math.floor(legacy.xp[hero]/100)
 }
 function roll(i){
@@ -86,4 +86,54 @@ function criticalBounce(s){
  let e=en.find(o=>o.hp>0&&!s.hit.has(o)&&D(o.x-s.x,o.y-s.y)<180)
  if(!e)return false
  s.a=Math.atan2(e.y-s.y,e.x-s.x);s.bounced=true;return true
+}
+
+function swarm(count,angle){
+ const n=Math.min(count,380-en.length)
+ for(let i=0;i<n;i++){
+  const a=angle+(i%2?1:-1)*Math.floor((i+1)/2)*.18
+  const radius=420+45*(i%3),base=92+Math.min(t*.22,65)+i%4*6
+  const hp=Math.round((8+t*.09)*(1+hard*.35))
+  en.push({x:p.x+C(a)*radius,y:p.y+S(a)*radius,r:11,type:1,style:i%7===0?2:0,
+   speed:base,base,hp,max:hp,cast:t+3,swarm:true})
+ }
+}
+function siege(){
+ if(t>=p.waveAt){
+  const count=Math.min(48,12+6*Math.floor(t/30)+hard*4)
+  const angle=R()*Math.PI*2
+  swarm(count/2,angle);swarm(count/2,angle+Math.PI)
+  p.waveAt=t+Math.max(14,22-hard*2-t/40)
+  p.waveMsg=t+2
+ }
+ for(const s of p.hostile){
+  const age=t-s.start
+  if(age<0)continue
+  s.x=s.ox+age*s.vx;s.y=s.oy+age*s.vy
+  if(dist(s)<24&&alt<1.05&&p.inv<=0){damagePlayer(16);p.inv=.6;s.end=0}
+ }
+ p.hostile=p.hostile.filter(s=>s.end>t)
+}
+function special(e){
+ const phase=e.hp<e.max*.5
+ const pattern=(e.k+(e.turn??0))%4
+ e.turn=(e.turn??0)+1
+ e.cast=t+(phase?2.45:3.35)
+ const dir=Math.atan2(p.y-e.y,p.x-e.x)
+ const names=cfg.en?['Fan','Shock ring','Crossfire','Reinforcements']:['Wachlarz','Pierścień','Krzyż ognia','Posiłki']
+ p.alert=chiefs[e.k]+' · '+names[pattern];p.alertEnd=t+1.1
+ if(pattern===3){swarm(phase?18:10,dir+Math.PI);return}
+ if(pattern===2){
+  for(let i=-3;i<=3;i++)for(let axis=0;axis<2;axis++){
+   if(!i&&axis)continue
+   zones.push({x:p.x+(axis?0:i*68),y:p.y+(axis?i*68:0),r:39,end:t+1+Math.abs(i)*.15})
+  }
+  return
+ }
+ const n=pattern?(phase?20:14):(phase?9:5)
+ for(let i=0;i<n;i++){
+  const a=dir+(pattern?i*2*Math.PI/n:(i-(n-1)/2)*.21)
+  const v=phase?240:196
+  p.hostile.push({ox:e.x,oy:e.y,x:e.x,y:e.y,vx:v*C(a),vy:v*S(a),start:t+.85,end:t+4.4})
+ }
 }

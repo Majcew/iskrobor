@@ -87,6 +87,7 @@ if(nextBoss<3&&t-cycle*180>=[45,100,150][nextBoss]){
  en.push({x:p.x-300*S(yaw),y:p.y-300*C(yaw),r:32+k%3*5,hp,max:hp,speed:106+12*k,type:2,king:true,k,warp:t+4,cast:t+2})
  notice=chiefs[k];until=t+2}
  for(let e of en)if(e.king&&t>e.cast){
+ if((e.attack=(e.attack||0)+1)%2){special(e);continue}
  if(e.k===9)e.hp=Math.min(e.max,e.hp+30)
  if(e.k===4||e.k===7)for(let n=0;n<6;n++)zones.push({x:p.x+115*S(n*1.047),y:p.y+115*C(n*1.047),r:54,end:t+1.6})
  if(e.k===3||e.k===6)for(let n=0;n<4;n++)zones.push({x:p.x+100*n*S(yaw),y:p.y+100*n*C(yaw),r:60,end:t+1+n*.18})
@@ -111,6 +112,18 @@ if(nextBoss<3&&t-cycle*180>=[45,100,150][nextBoss]){
  en=en.filter(e=>e.hp>0)
 }
 function effects(){
+ for(let s of p.hostile){
+  if(t<s.start){
+   for(let j=1;j<=6;j++){
+    let x=(s.x+s.vx*.12*j)/22,z=(s.y+s.vy*.12*j)/22
+    box(x,hill(x,z)+.15,z,.17,.12,.17,0xff9634)
+   }
+  }else{
+   let x=s.x/22,z=s.y/22
+   box(x,hill(x,z)+.67,z,.72,.72,.72,0xff204b,t*6)
+   box(x,hill(x,z)+.67,z,.43,.86,.43,0xffe672,t*6)
+  }
+ }
  for(let o of [...zones,...fx]){
  let warn=zones.includes(o)
  for(let i=0;i<32;i++){
@@ -133,12 +146,12 @@ if(p.burst>0){let boost=510+200*(hill(p.x/22,p.y/22)-hill(p.x/22+dx,p.y/22+dy));
 else{vx+=(speed*dx-vx)*blend;vz+=(speed*dy-vz)*blend}
 if(m)face+=Math.atan2(S(Math.atan2(dx,dy)-face),C(Math.atan2(dx,dy)-face))*Math.min(1,d*14)
 p.x+=vx*d;p.y+=vz*d
-boundary();journey(d);battle(d)
+journey(d);siege();battle(d)
 hits=hits.filter(o=>t-o.time<.55)
-if((spawn-=d)<=0){spawn=Math.max(.035,.62/(1+t/45+hard));let a=t<3?-Math.PI/2+(R()-.5)*1.3:R()*6.28,type=t>35&&R()<.22?2:t>15&&R()<.35?1:0
+if((spawn-=d)<=0){spawn=Math.max(.032,.56/(1+t/40+hard));let a=t<3?-Math.PI/2+(R()-.5)*1.3:R()*6.28,type=t>35&&R()<.22?2:t>15&&R()<.35?1:0
 let kind=Math.floor(R()*Math.min(25,4+Math.floor(t/5))),style=kind%5,family=Math.floor(kind/5),elite=R()<.06
 let hp=Math.round((8+family*5+type*4)*(1+hard*.55+t*.005)*(elite?3:1)),base=70+17*style-5*family+Math.min(t*.22,75)
-if(en.length<260)en.push({x:p.x+C(a)*410,y:p.y+S(a)*410,hp,max:hp,style,family,elite,cast:t+2,base,speed:base,r:10+family*2+(elite?6:0),type})}
+if(en.length<380)en.push({x:p.x+C(a)*410,y:p.y+S(a)*410,hp,max:hp,style,family,elite,cast:t+2,base,speed:base,r:10+family*2+(elite?6:0),type})}
 en=en.filter(e=>e.king||dist(e)<750)
 let target
 for(let e of en){let l=dist(e)||1;enemy(e,d,l);if(e.hp<=0)continue;e.x+=(p.x-e.x)*e.speed*(e.cold>t?.38:1)*d/l;e.y+=(p.y-e.y)*e.speed*(e.cold>t?.38:1)*d/l;if(!target||l<dist(target))target=e
@@ -211,7 +224,7 @@ function book(i=0){panel('KRONIKA','Atlas','<nav>'+['Bronie','Perki','Relikty','
 function lobby(){
  if(p)save();p=null;track.pause();camY=hill(0,0)+1.85
  let [n,c,a,d]=heroes[hero]
- panel('✦  WYPRAWA 2.0  ✦','Iskrobór',`<button onclick="roster()" style="--c:${c}"><b>‹ ${n} ›</b>${arms[weapon(hero)][1]} · ${d}</button><p><button onclick="biome=(biome+1)%4;home()">${biomes[biome]} ›</button> <button onclick="hard=(hard+1)%3;home()">${['Zwykły','Trudny','Koszmar'][hard]} ›</button> <button onclick="endless=!endless;home()">${endless?'Bez końca':'3 min · 3 bossów'} ›</button></p><button class=go onclick="start()">GRAJ ▶</button><p><button onclick="tree()">Talenty</button> <button onclick="language()">PL / EN</button> <button onclick="shop()">Kuźnia · ${record.gold} zł</button> <button onclick="book()">Atlas</button> <button onclick="settings()">Opcje</button></p><p>WASD · Spacja – skok · Shift – ślizg · Q/E lub przeciągnij kamerę<br>Dotyk – joystick i przyciski · Zbieraj kryształy i otwieraj skrzynie</p>${stats()}`)
+ panel('✦  WYPRAWA 2.1  ✦','Iskrobór',`<button onclick="roster()" style="--c:${c}"><b>‹ ${n} ›</b>${arms[weapon(hero)][1]} · ${d}</button><p><button onclick="biome=(biome+1)%4;home()">${biomes[biome]} ›</button> <button onclick="hard=(hard+1)%3;home()">${['Zwykły','Trudny','Koszmar'][hard]} ›</button> <button onclick="endless=!endless;home()">${endless?'Bez końca':'3 min · 3 bossów'} ›</button></p><button class=go onclick="start()">GRAJ ▶</button><p><button onclick="tree()">Talenty</button> <button onclick="language()">PL / EN</button> <button onclick="shop()">Kuźnia · ${record.gold} zł</button> <button onclick="book()">Atlas</button> <button onclick="settings()">Opcje</button></p><p>WASD · Spacja – skok · Shift – ślizg · Q/E lub przeciągnij kamerę<br>Dotyk – joystick i przyciski · Zbieraj kryształy i otwieraj skrzynie</p>${stats()}`)
  menu.className='lobby';menu.scrollTop=0
 }
 function prepare(){runInit();
@@ -266,10 +279,10 @@ scene.fog=new T.Fog(0xffe6c6,21,76)
 scene.add(new T.HemisphereLight(0xfffaff,0x8977ac,1.65))
 const sun=new T.DirectionalLight(0xffe6ba,2)
 sun.position.set(6,10,4);scene.add(sun)
-const blocks=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),6000),obj=new T.Object3D(),ink=new T.Color()
+const blocks=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),12000),obj=new T.Object3D(),ink=new T.Color()
 blocks.frustumCulled=false;scene.add(blocks)
 function box(x,y,z,a,b,c,color,angle=0){
-if(blocks.count>=6000)return
+if(blocks.count>=12000)return
 obj.position.set(x,y,z);obj.scale.set(a,b,c);obj.rotation.y=angle;obj.updateMatrix()
 blocks.setMatrixAt(blocks.count,obj.matrix);blocks.setColorAt(blocks.count++,ink.set(color))}
 let yaw=0,pitch=.29,look=null,lx,ly,alt=0,vy=0
@@ -279,7 +292,8 @@ field.onlostpointercapture=()=>look=null
 function leap(){if(mode==="run"&&p.jumps<2){p.jumps++;vy=10;chain=Math.min(chain+1,4);vx*=1.08;vz*=1.08;beep(350)}}
 jump.onpointerdown=leap
 onresize=()=>{w=field.width=innerWidth;h=field.height=innerHeight;cam.aspect=w/h;cam.fov=sixty();cam.updateProjectionMatrix();let k=resolution*Math.min(.85,(180+cfg.quality*120)/h,(340+cfg.quality*240)/w);renderer.setSize(Math.round(w*k),Math.round(h*k),false)}
-const hill=(x,z)=>-waterLevel(x,z)+(1.55+biome*.54)*S(x*.15+seed)*C(z*.14)+.82*S(z*.24)+.42*C(x*.37+z*.15)
+const hill=(x,z)=>Math.max(surface(t||0),landHeight(x,z))
+const landHeight=(x,z)=>-waterLevel(x,z)+(1.55+biome*.54)*S(x*.15+seed)*C(z*.14)+.82*S(z*.24)+.42*C(x*.37+z*.15)
 const land=new T.PlaneGeometry(144,144,144,144)
 land.rotateX(-Math.PI/2)
 const tex=document.createElement('canvas');tex.width=tex.height=1024
@@ -296,7 +310,7 @@ let a=Math.round(X/16)*16,b=Math.round(Z/16)*16
 if(a===ox&&b===oz)return
 ox=a;oz=b;ground.position.set(a,0,b)
 let pos=land.attributes.position
-for(let i=0;i<pos.count;i++)pos.setY(i,hill(pos.getX(i)+a,pos.getZ(i)+b))
+for(let i=0;i<pos.count;i++)pos.setY(i,landHeight(pos.getX(i)+a,pos.getZ(i)+b))
 pos.needsUpdate=true;map.offset.set(a/144,-b/144);map.wrapS=map.wrapT=T.RepeatWrapping
 }
 const sky=new T.Mesh(new T.SphereGeometry(86,32,24),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 v;void main(){vec3 n=normalize(v);vec3 c=mix(vec3(1.,.89,.65),vec3(.16,.62,.94),smoothstep(-.04,.47,n.y));if(distance(n,normalize(vec3(.39,.21,-1.)))<.085)c=vec3(1.,1.,.81);gl_FragColor=vec4(c,1.);}' }))
@@ -347,7 +361,7 @@ camY+=(hill(X,Z)+1.85+alt*.45-camY)*.32;cam.position.set(X+S(yaw)*7*C(pitch),cam
 cam.lookAt(X+shake*S(u*105),camY,Z);cam.updateMatrixWorld()
 woods(X,Z,u);weather(X,Z,u);lighting(X,Z)
 function body(x,z,y,size,col,angle,bad){
-let base=hill(x,z);y+=base;if(bad&&D(x-X,z-Z)>19){box(x,y+size,z,size,1.7*size,size,col,angle);return}for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+let base=hill(x,z);y+=base;if(bad&&D(x-X,z-Z)>(en.length>100?10:19)){box(x,y+size,z,size,1.7*size,size,col,angle);return}for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
 let a=x+i*size*.26,b=z+j*size*.22
 box(a,hill(a,b)+.07,b,size*.29,.04,size*.25,0x395330)}
 function part(a,b,c,L,H,W,k){box(x+size*(a*C(angle)+c*S(angle)),y+b*size,z+size*(c*C(angle)-a*S(angle)),L*size,H*size,W*size,k,angle)}
@@ -386,7 +400,7 @@ if(mode==='run'){radar();
 g.shadowColor='#210f24';g.shadowBlur=3
 for(let o of hits){let v=new T.Vector3(o.x/22,hill(o.x/22,o.y/22)+2+3*(t-o.time),o.y/22).project(cam);if(Math.abs(v.z)<1)label((1+v.x)*w/2,(1-v.y)*h/2,o.num+(o.critical?'!':''),o.critical?'#ff8b38':'#fff484',o.critical?29:20)}
 if(zones.some(o=>dist(o)<o.r))label(w/2,h*.33,'SKOCZ LUB UCIEKAJ','#fffda2',18)
-if(t<until)label(w/2,92,notice,'#fff081',Math.min(18,w/(notice.length+1)))
+if(t<p.alertEnd)label(w/2,83,p.alert,"#ffe385",16);else if(t<p.waveMsg)label(w/2,83,cfg.en?"HORDE":"HORDA","#ffbe65",17);else if(t<until)label(w/2,92,notice,'#fff081',Math.min(18,w/(notice.length+1)))
 for(let e of en){let a=Math.atan2(e.x-p.x,e.y-p.y)-yaw
 if(dist(e)<170&&C(a)>0)label(w/2+S(a)*72,h*.58+C(a)*62,'◆','#ff5252',12)}
 g.fillStyle='#061320';g.fillRect(10,10,146,52)

@@ -24,12 +24,12 @@ function weather(X,Z,u){
  limbs.forEach((b,i)=>{let n=i%2?1:-1;b.position.set(n*(i<2?.22:.54),i<2?.48:1.04,0)
  b.rotation.x=(i<2?1:-1)*n*(alt?.7:S(u*16)*move*.86)+(i===3?Math.max(0,fire||0)*2:0)
  b.children[0].material.color.set(i<2?0x312741:heroes[hero][1])})
- sea.position.set(X,-4.2+.11*S(u*2),Z)
+ sea.position.set(X,surface(u),Z)
  sea.material.color.set(biome===3?0xff5322:0x209bc1)
  shine.position.set(X,1.9+hill(X,Z)+alt,Z)
  sun.position.set(6*C(u*.06),10,6*S(u*.06))
  if(!p)return
- landmarks(X,Z)
+ landmarks(X,Z);wake(X,Z,u)
  if(biome>0||S(u*.19)>.32)for(let i=0;i<50*cfg.quality;i++){
  let a=X+12*S(i*12.7)+C(u+i),z=Z+12*C(i*91),h=10-(i*7.7+u*(biome===2?2:9))%10
  box(a,h+hill(X,Z),z,.055,biome===0?.45:.08,.06,[0x97beff,0xffac41,0xffffff,0xff6623][biome])}
@@ -37,9 +37,14 @@ function weather(X,Z,u){
 
 }
 function waterLevel(x,z){return Math.max(0,D(Math.sin(x*.038),Math.sin(z*.038))-.76)*20}
-function boundary(){let x=p.x/22,z=p.y/22
- if(hill(x,z)<-4.1){p.x=p.safeX||0;p.y=p.safeZ||0;vx=vz=0;p.inv=1}
- else if(hill(x,z)>-3.1){p.safeX=p.x;p.safeZ=p.y}}
+function surface(u){return -4.2+.09*S(u*2)}
+function wake(X,Z,u){
+ if(!p||alt>.12||landHeight(X,Z)>surface(u))return
+ for(let i=0;i<16;i++){
+  let a=i*Math.PI/8,r=.55+(u*1.65)%1
+  box(X+r*C(a),surface(u)+.045,Z+r*S(a),.16,.045,.16,biome===3?0xffdc55:0xc2ffff,a)
+ }
+}
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===field&&mode==='run'){yaw-=e.movementX*.003*cfg.sens/100;pitch=Math.max(.12,Math.min(1.13,pitch+e.movementY*.003*cfg.sens/100))}})
 field.addEventListener('click',e=>{if(mode==='run'&&e.pointerType==='mouse')field.requestPointerLock?.()?.catch(()=>{})})
 function palette(){
