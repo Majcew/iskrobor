@@ -4,7 +4,7 @@
 h1{font:bold clamp(36px,9vw,94px)/1 Georgia;margin:12px 0;text-shadow:0 5px #873923,0 8px #111827;letter-spacing:-.05em}small{color:#8ce5cd;font:bold 12px monospace;letter-spacing:3px}p{color:#c3d6dc;font-size:14px}article{display:flex;gap:12px;margin:26px 0;touch-action:pan-y}button{background:#122c39;color:inherit;border:2px solid #365364;border-radius:16px;padding:14px;cursor:pointer;font:bold 16px system-ui;touch-action:manipulation}article button{flex:1;min-width:0;background:linear-gradient(160deg,#254456,#102132);touch-action:pan-y}button:hover,.on{border-color:var(--c,#ffc467);box-shadow:0 0 25px #ffc46724}.on{background:linear-gradient(#584537,#222837)}b{display:block;color:var(--c);font: bold 24px Georgia;margin:6px}span{font:14px system-ui;color:#d4e4eb}svg{width:112px;max-width:100%;filter:drop-shadow(0 6px #08172788)}.go{background:#ffbf59;border-color:#ffe299;color:#322015;box-shadow:0 5px #ae552c;padding:14px 48px;letter-spacing:2px}aside{pointer-events:none}aside button{pointer-events:auto;position:absolute;right:14px;top:12px}#joy,#dash{position:absolute;top:auto;bottom:22px;border-radius:50%;background:#10233399;border:2px solid #ffffff66;pointer-events:auto}#joy{left:24px;width:108px;height:108px}i{display:block;background:#fff9;width:44px;height:44px;margin:30px;border-radius:50%}#dash{right:24px;width:84px;height:84px;color:#ffca66}[hidden]{display:none!important}
 @media(max-width:600px){article{flex-direction:column;margin:14px 0;gap:7px}article button{text-align:left;padding:9px}svg{width:68px;float:left;margin-right:12px}b{font-size:20px;margin:2px}span{font-size:13px}}
 @media(max-height:500px){svg{width:54px;float:left}h1{font-size:34px;margin:3px}article,p{margin:8px 0}article button{padding:5px}b{font-size:17px}span,p{font-size:12px}.go{padding:8px 35px}}
-#world{width:100%;height:100%;image-rendering:pixelated}button,.go{border-radius:3px}h1,b,button{font-family:monospace}#jump{top:auto;bottom:120px;right:28px;background:#102333aa}main{background:#0b152783}@media(pointer:fine){#jump,#joy,#dash{display:none}}main{background:linear-gradient(#14203435,#1025349c)}section{text-shadow:2px 2px #142135}small{color:white}p{color:white;font-weight:bold}article button{border:3px solid #53607c;box-shadow:0 6px #10162b}h1{text-transform:uppercase;letter-spacing:-.06em}button{box-shadow:0 4px #10162b}</style>
+#world{width:100%;height:100%;image-rendering:pixelated}button,.go{border-radius:3px}h1,b,button{font-family:monospace}#jump{top:auto;bottom:120px;right:28px;background:#102333aa}main{background:#0b152783}@media(pointer:fine){#jump,#joy,#dash{display:none}}main{background:linear-gradient(#14203435,#1025349c)}section{text-shadow:2px 2px #142135}small{color:white}p{color:white;font-weight:bold}article button{border:3px solid #53607c;box-shadow:0 6px #10162b}h1{text-transform:uppercase;letter-spacing:-.06em}button{box-shadow:0 4px #10162b}main *{touch-action:pan-y}main button{touch-action:manipulation}article b{font-size:clamp(16px,2.4vw,23px);overflow-wrap:anywhere}main{overscroll-behavior:contain}section{background:#07162ac9;border:2px solid #7994a6;padding:20px}h1{font-size:clamp(30px,7vw,72px)}@media(max-height:500px){section{padding:8px}h1{font-size:28px}p{margin:4px}article{margin:6px 0}} </style>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><canvas id=world></canvas>
 <canvas id=field></canvas><aside hidden id=hud><button onclick="pause()">II</button><div id=joy><i id=stick></i></div><button id=jump>SKOK</button><button id=dash>ŚLIZG</button></aside><main id=menu></main>
 <script>
@@ -13,10 +13,10 @@ let w,h,z,mode,hero=0,p,en,loot,shots,t,kills,spawn,fire,keys={},jx=0,jy=0,id=nu
 const heroes=[['Żar','#ffb54d','Ognista salwa','Dwa pociski na strzał'],['Runa','#68efd0','Leśna straż','150 HP i regeneracja'],['Zmora','#c59bff','Widmowy grot','Przebija 3 cele i szybszy unik']]
 function portrait(n){return `<svg viewBox="0 0 100 100" fill="var(--c)"><circle cx="50" cy="50" r="44" opacity=".12"/><path d="M8 80L25 40 14 15 38 24 50 6 62 24 86 15 75 40 92 80 50 96Z"/><path fill="#081725" d="M22 59L32 39 50 28 68 39 78 59 50 81Z"/><path d="M31 49L45 54 43 61 34 58ZM69 49L55 54 57 61 66 58Z"/><text x="50" y="31" text-anchor="middle" fill="#152332">${['✦','♣','☾'][n]}</text><path fill="#fff5ce" d="M43 81L50 74 57 81 50 91Z"/></svg>`}
 function panel(label,title,body){mode=label;hud.hidden=true;menu.hidden=false;menu.innerHTML='<section><small>'+label+'</small><h1>'+title+'</h1>'+body+'</section>';reset()}
-function home(){panel('✦  WYBIERZ BOHATERA  ✦','Iskrobór','<p>Przetrwaj 3 minuty w lesie pełnym duchów.</p><article>'+heroes.map(([name,color,a,b],i)=>`<button style="--c:${color}" class="${i===hero?'on':''}" onclick="hero=${i};home()">${portrait(i)}<b>${name}</b>${a}<br><span>${b}</span></button>`).join('')+'</article><button class=go onclick="start()">GRAJ  ▶</button><p>WASD lub joystick · Podejdź do skrzyni po dar<br>Spacja – skok · Shift – ślizg<br>Przeciągnij ekran lub użyj Q/E, żeby obrócić kamerę</p>')}
-function play(){menu.hidden=true;hud.hidden=false;mode='run'}
-function start(){vx=vz=until=0;face=Math.PI;boss=false;opened.clear();hits=[];pitch=.29;alt=vy=yaw=0;dx=0;dy=-1;let hp=hero===1?150:100;p={x:0,y:0,hp,max:hp,xp:0,lv:1,dmg:12,count:hero===0?2:1,rate:hero===0?.48:.32,speed:165,mag:95,cd:0,inv:0,burst:0,boost:0,pierce:hero===2?3:1};en=[];loot=[];shots=[];t=kills=spawn=fire=0;play()}
-function pause(){if(mode==='run')panel('ISKROBÓR','Pauza','<p>◆ XP · ♥ Leczenie · ⚡ Szybkostrzelność · ✦ Przyciąganie XP</p><button class=go onclick="play()">Wznów</button> <button onclick="home()">Menu</button>');else if(mode==='ISKROBÓR')play()}
+function home(){if(p)save();p=null;panel('✦  WYBIERZ BOHATERA  ✦','Iskrobór','<p>Przetrwaj 3 minuty i pokonaj trzech władców lasu.</p><article>'+heroes.map(([name,color,a,b],i)=>`<button style="--c:${color}" class="${i===hero?'on':''}" onclick="hero=${i};home()">${portrait(i)}<b>${name}</b>${arms[i][1]}<br><span>${b}</span></button>`).join('')+'</article><button class=go onclick="start()">GRAJ  ▶</button><p>WASD lub joystick · Podejdź do skrzyni po dar<br>Spacja – skok · Shift – ślizg<br>Przeciągnij ekran lub użyj Q/E, żeby obrócić kamerę</p>'+stats())}
+function play(){frame.last=performance.now();menu.hidden=true;hud.hidden=false;mode='run'}
+function start(){nextBoss=0;zones=[];fx=[];vx=vz=until=0;face=Math.PI;boss=false;opened.clear();hits=[];pitch=.29;alt=vy=yaw=0;dx=0;dy=-1;let hp=hero===1?150:100;if(record.crowns)hp+=15;p={volleyAt:18,items:{[arms[hero][1]]:1},bolt:0,ice:0,comet:0,x:0,y:0,hp,max:hp,xp:0,lv:1,dmg:12,count:hero===0?2:1,rate:hero===0?.48:.32,speed:165,mag:95,cd:0,inv:0,burst:0,boost:0,pierce:hero===2?3:1};en=[];loot=[];shots=[];t=kills=spawn=fire=0;play()}
+function pause(){if(mode==='run')panel('ISKROBÓR','Pauza',bag()+'<p>◆ XP · ♥ Leczenie · ⚡ Szybkostrzelność · ✦ Przyciąganie XP</p><button class=go onclick="play()">Wznów</button> <button onclick="home()">Menu</button>');else if(mode==='ISKROBÓR')play()}
 function reset(){keys={};jx=jy=0;id=null;stick.style.transform=''}
 function evade(){if(mode==='run'&&p.cd<=0){p.cd=hero===2?1.4:2.4;p.inv=.35;p.burst=.26}}
 onkeydown=e=>{keys[e.code]=1;if(!e.repeat){if(e.code.startsWith('Shift'))evade();if(e.code==='Escape')pause();if(e.code==='Space'){e.preventDefault();leap()}}}
@@ -28,7 +28,91 @@ joy.onpointermove=e=>{if(id!==e.pointerId)return;let r=joy.getBoundingClientRect
 joy.onlostpointercapture=e=>{if(id===e.pointerId)reset()}
 const perks=[
 ['Burza','Co 4. salwa strzela też wokół ciebie',()=>p.ring=(p.ring||0)+1],['Iskra','+5 obrażeń',()=>p.dmg+=5],['Echo','+1 pocisk',()=>p.count++],['Wicher','+20% szybkostrzelności',()=>p.rate/=1.2],['Korzenie','+30 maks. HP i leczenie o 50',()=>p.hp=Math.min(p.max+=30,p.hp+50)],['Wir','+70 zasięgu zbierania',()=>p.mag+=70],['Pęd','+20 szybkości',()=>p.speed+=20],['Igła','+1 przebity cel',()=>p.pierce++]]
-function level(){p.xp-=p.lv+3;p.lv++;let a=perks.slice();panel('POZIOM '+p.lv,'Wybierz dar','<article>'+Array.from({length:3},()=>{let v=a.splice(Math.floor(R()*a.length),1)[0];return `<button onclick="perks[${perks.indexOf(v)}][2]();play()"><b>✦ ${v[0]}</b><span>${v[1]}</span></button>`}).join('')+'</article>')}
+const saveKey='iskrobor.v3'
+let record={best:0,total:0,wins:0,crowns:0},storageOK=true
+try{Object.assign(record,JSON.parse(localStorage.getItem(saveKey)))}catch{storageOK=false}
+function save(){
+ record.best=Math.max(record.best,kills)
+ try{localStorage.setItem(saveKey,JSON.stringify(record))}catch{storageOK=false}
+}
+const arms=[
+ ['Kosą księżyca','Półksiężyc','Ostrza krążą wokół bohatera','Igła','Drugie ostrze'],
+ ['Łukiem burzy','Piorun','Wyładowanie między wrogami','Wir','Łańcuch trafia 3 dodatkowe cele'],
+ ['Sercem zimy','Mróz','Fala lodu spowalnia pobliskie duchy','Korzenie','Lód leczy 3 HP'],
+ ['Kometa','Kometa','Deszcz ognia wokół celu','Iskra','Podwójne obrażenia wybuchu']]
+const chiefs=['Cierń','Widmo','Król Popiołu']
+let fx=[],zones=[],choice=[],nextBoss=0
+function bag(){return '<p>'+Object.entries(p.items).map(([k,v])=>k+' ×'+v).join(' · ')+'</p><p>'+arms.filter(a=>p.items[a[1]]).map(a=>a[1]+' + '+a[3]+' → '+a[4]+(p.items[a[3]]?' ✓':'')).join('<br>')+'</p>'}
+function stats(){return '<p>Rekord '+record.best+' · Pokonani '+record.total+' · Korony '+record.crowns+' · Wygrane '+record.wins+'</p><p>'+(record.total<30?'Kometa za '+(30-record.total)+' pokonanych':'Kometa dostępna przy awansie')+' · '+(record.crowns?'Pieczęć króla +15 HP':'Pieczęć za pierwszego bossa')+(storageOK?'':' · Zapis niedostępny')+'</p>'}
+function finish(){
+ if(p.hp>0)record.wins++
+ save()
+ panel('KONIEC • POZIOM '+p.lv,p.hp>0?'Zwycięstwo':'Porażka','<p>'+Math.floor(t)+' s · Pokonane duchy '+kills+'</p>'+bag()+stats()+'<button class=go onclick="start()">Jeszcze raz</button> <button onclick="home()">Menu</button>')
+}
+function add(k){p.items[k]=(p.items[k]||0)+1}
+function pick(i){if(!mode.startsWith("POZIOM"))return;let a=choice[i];add(a[0]);a[2]();play()}
+function level(){
+ p.xp-=p.lv+3;p.lv++;save()
+ let list=arms.filter((a,i)=>i<3||record.total>=30).map(a=>[a[1],a[2]+' • '+a[3]+' → '+a[4],()=>{}])
+ let all=perks.slice(),links=arms.filter(a=>p.items[a[1]]&&!p.items[a[3]]).map(a=>perks.find(v=>v[0]===a[3]))
+ function drawOne(pool){return pool.splice(Math.floor(R()*pool.length),1)[0]}
+ choice=[drawOne(list),drawOne(links.length?links:all)]
+ choice.push(drawOne(all.concat(list).filter(v=>!choice.includes(v))))
+ panel('POZIOM '+p.lv,'Wybierz dar','<article>'+choice.map(([k,d],i)=>'<button onclick="pick('+i+')"><small>'+(arms.some(a=>a[1]===k)?'BROŃ':'PERK')+' '+((p.items[k]||0)+1)+'</small><b>'+k+'</b><span>'+d+'</span></button>').join('')+'</article>'+bag())
+}
+function hurt(e,num){
+ if(e.hp<=0)return
+ let n=Math.round(num)
+ hits.push({x:e.x,y:e.y,time:t,num:n});e.hp-=n;e.flash=t+.1
+ if(e.hp>0)return
+ if(e.king){record.crowns++;p.count++;add('Korona');notice='Korona • +1 pocisk';until=t+3}
+ kills++;record.total++
+ if(e.king||record.total===30||kills%10===0)save()
+ loot.push({x:e.x,y:e.y,type:0})
+ if(kills%9===0)loot.push({x:e.x+15,y:e.y,type:1+Math.floor(R()*3)})
+}
+function pulse(x,y,r,c){fx.push({x,y,r,c,end:t+.42})}
+function orbit(i){let a=t*4+i*Math.PI;return {x:p.x+68*C(a),y:p.y+68*S(a)}}
+function battle(){
+ if(t>p.volleyAt){
+ p.volleyAt=t+Math.max(3,8-t/36)
+ zones.push({x:p.x,y:p.y,r:66,end:t+1.6})
+}
+if(nextBoss<3&&t>=[45,100,150][nextBoss]){
+ let k=nextBoss++,hp=[235,540,1050][k]
+ en.push({x:p.x-300*S(yaw),y:p.y-300*C(yaw),r:32+k*5,hp,max:hp,speed:106+12*k,type:2,king:true,k,cast:t+2})
+ notice=chiefs[k];until=t+2}
+ for(let e of en)if(e.king&&t>e.cast){
+ e.cast=t+3.4-e.k*.45
+ for(let i=0;i<=e.k;i++)zones.push({x:p.x+vx*.26+90*i*C(t),y:p.y+vz*.26+90*i*S(t),r:76+8*e.k,end:t+1.15})}
+ zones=zones.filter(o=>{if(o.end>t)return true
+ pulse(o.x,o.y,o.r,0xff4025)
+ if(dist(o)<o.r&&alt<1&&p.inv<=0){p.hp-=18;p.inv=.6}return false})
+ fx=fx.filter(o=>o.end>t)
+ let m=p.items
+ if(m.Półksiężyc)for(let i=0;i<(m.Igła?2:1);i++){
+ let b=orbit(i);for(let e of en)if(D(e.x-b.x,e.y-b.y)<e.r+21&&!(e.cut>t)){hurt(e,p.dmg*m.Półksiężyc);e.cut=t+.33}}
+ let near=en.filter(e=>dist(e)<330&&e.hp>0).sort((a,b)=>dist(a)-dist(b))
+ if(!near.length)return
+ if(m.Piorun&&t>=p.bolt){p.bolt=t+1.55;let from=p
+ for(let e of near.slice(0,m.Wir?5:2)){fx.push({x:from.x,y:from.y,to:e,end:t+.22});hurt(e,p.dmg*m.Piorun);from=e}}
+ if(m.Mróz&&t>=p.ice&&dist(near[0])<146){p.ice=t+2.6;pulse(p.x,p.y,146,0x68ffff)
+ for(let e of near)if(dist(e)<146){e.cold=t+2;hurt(e,p.dmg*m.Mróz)}
+ if(m.Korzenie)p.hp=Math.min(p.max,p.hp+3)}
+ if(m.Kometa&&t>=p.comet){p.comet=t+2;let b=near[0];pulse(b.x,b.y,97,0xff7617)
+ for(let e of near)if(D(e.x-b.x,e.y-b.y)<97)hurt(e,p.dmg*m.Kometa*(m.Iskra?2:1))}
+ en=en.filter(e=>e.hp>0)
+}
+function effects(){
+ for(let o of [...zones,...fx]){
+ let warn=zones.includes(o)
+ for(let i=0;i<32;i++){
+ let a=i*.19635,r=o.r*(warn?1:1-(o.end-t)/.42)
+ let x=(o.to?o.x+(o.to.x-o.x)*i/32:o.x+C(a)*r)/22,z=(o.to?o.y+(o.to.y-o.y)*i/32:o.y+S(a)*r)/22
+ box(x,hill(x,z)+(o.to?1.1+R()*.38:.22),z,.23,warn?.25+.2*S(t*24):.38,.23,warn?0xff1525:o.c||0xafffff)}}
+ if(p.items.Półksiężyc)for(let i=0;i<(p.items.Igła?2:1);i++){let b=orbit(i),x=b.x/22,z=b.y/22;box(x,hill(x,z)+1,z,1.8,.22,.35,0xffffff,t*9)}
+ for(let e of en)if(e.king)for(let i=-1;i<=1;i++)box(e.x/22+i*.68,hill(e.x/22,e.y/22)+e.r*.14,e.y/22,.42,1.3,.42,0xffcd28,t)
+}
 function dist(a){return D(a.x-p.x,a.y-p.y)}
 function step(d){
 yaw+=((keys.KeyQ||0)-(keys.KeyE||0))*d*2.7
@@ -42,26 +126,25 @@ if(p.burst>0){vx=dx*510;vz=dy*510}
 else{vx+=(speed*dx-vx)*blend;vz+=(speed*dy-vz)*blend}
 if(m)face+=Math.atan2(S(Math.atan2(dx,dy)-face),C(Math.atan2(dx,dy)-face))*Math.min(1,d*14)
 p.x+=vx*d;p.y+=vz*d
-if(t>150&&!boss){boss=true;en.push({x:p.x-300*S(yaw),y:p.y-300*C(yaw),r:39,hp:740,speed:122,type:2,king:true});notice='STRAŻNIK RUIN';until=t+3}
+battle()
 hits=hits.filter(o=>t-o.time<.55)
 if((spawn-=d)<=0){spawn=.62/(1+t/45);let a=t<3?-Math.PI/2+(R()-.5)*1.3:R()*6.28,type=t>35&&R()<.22?2:t>15&&R()<.35?1:0
 en.push({x:p.x+C(a)*410,y:p.y+S(a)*410,hp:[10,7,38][type]*(1+Math.floor(t/30)*.28),speed:[72,134,48][type]+t*.25,r:[13,9,21][type],type})}
 en=en.filter(e=>e.king||dist(e)<750)
 let target
-for(let e of en){let l=dist(e)||1;e.x+=(p.x-e.x)*e.speed*d/l;e.y+=(p.y-e.y)*e.speed*d/l;if(!target||l<dist(target))target=e
+for(let e of en){let l=dist(e)||1;e.x+=(p.x-e.x)*e.speed*(e.cold>t?.38:1)*d/l;e.y+=(p.y-e.y)*e.speed*(e.cold>t?.38:1)*d/l;if(!target||l<dist(target))target=e
 if(alt<1.1&&l<e.r+12&&p.inv<=0){p.hp-=e.type===2?24:12;p.inv=.7}}
 if((fire-=d)<=0&&target&&dist(target)<350){fire=p.rate*(p.boost>0?.48:1)
 p.volley=(p.volley||0)+1
 if(p.ring&&p.volley%4===0)for(let k=0;k<12*p.ring;k++)shots.push({x:p.x,y:p.y,a:k*6.283/(12*p.ring),life:.84,hit:new Set})
 for(let i=0;i<p.count;i++){let a=Math.atan2(target.y-p.y,target.x-p.x)+(i%2?1:-1)*Math.ceil(i/2)*.105;shots.push({x:p.x,y:p.y,a,life:.84,hit:new Set})}}
 for(let s of shots){s.life-=d;s.x+=C(s.a)*510*d;s.y+=S(s.a)*510*d
-for(let e of en)if(e.hp>0&&!s.hit.has(e)&&D(e.x-s.x,e.y-s.y)<e.r+6){s.hit.add(e);hits.push({x:e.x,y:e.y,time:t,num:p.dmg});e.hp-=p.dmg;e.flash=t+.08
-if(e.hp<=0){if(e.king){p.count+=2;notice="Zdobyto koronę • +2 pociski";until=t+3}kills++;loot.push({x:e.x,y:e.y,type:0});if(kills%9===0)loot.push({x:e.x+15,y:e.y,type:1+Math.floor(R()*3)})}
+for(let e of en)if(e.hp>0&&!s.hit.has(e)&&D(e.x-s.x,e.y-s.y)<e.r+6){s.hit.add(e);hurt(e,p.dmg)
 if(s.hit.size>=p.pierce){s.life=0;break}}}
 shots=shots.filter(s=>s.life>0);en=en.filter(e=>e.hp>0)
 loot=loot.filter(o=>{let l=dist(o);if(l<20){if(!o.type)p.xp++;else if(o.type===1)p.hp=Math.min(p.max,p.hp+30);else if(o.type===2)p.boost=8;else for(let q of loot)if(!q.type)q.pull=true;return false}
 if(l<p.mag||o.pull){o.pull=true;o.x+=(p.x-o.x)*700*d/l;o.y+=(p.y-o.y)*700*d/l}return true})
-if(p.hp<=0||t>=180)panel('POZIOM '+p.lv,p.hp<=0?'Porażka':'Zwycięstwo','<p>'+Math.floor(t)+' s · Pokonane duchy '+kills+'</p><button class=go onclick="start()">Jeszcze raz</button> <button onclick="home()">Menu</button>')
+if(p.hp<=0||(t>=180&&!en.some(e=>e.king)))finish()
 else if(p.xp>=p.lv+3)level()
 }
 const T=THREE,renderer=new T.WebGLRenderer({canvas:world}),scene=new T.Scene(),cam=new T.PerspectiveCamera( sixty(),1,.1,95)
@@ -138,7 +221,7 @@ if(!opened.has(key)){
 box(a,h+.45,b,1.5,.9,1,0xad4820);box(a,h+.94,b,1.55,.19,1.08,0xffbc28)
 for(let n of [-1,1])box(a+n*.5,h+.5,b,.13,1.04,1.1,0xffcf46)
 box(a,h+.6,b+.55,.29,.34,.1,0xffef76);box(a,h+1.72+.2*S(u*4),b,.34,.34,.34,0xffef65,u*2)
-if(mode==='run'&&D(X-a,Z-b)<1.65){opened.add(key);let rare=R()<.25;notice=rare?'EPICKI • +1 pocisk':'RZADKI • +4 obrażenia';if(rare)p.count++;else p.dmg+=4;until=t+3}}
+if(mode==='run'&&D(X-a,Z-b)<1.65){opened.add(key);let rare=R()<.25;add(rare?'Rozszczepiacz':'Kamień mocy');notice=rare?'EPICKI • +1 pocisk':'RZADKI • +4 obrażenia';if(rare)p.count++;else p.dmg+=4;until=t+3}}
 }}
 for(let i=0;i<32;i++){let a=i*2.4,x=X+S(a)*54,z=Z+C(a)*54,h=8+6*S(i*31)
 for(let n=0;n<5;n++)box(x,h*n/5-2,z,15-n*2.8,h*.5,14-n*2.5,n===4?0xffead5:0x625e91,i)
@@ -168,7 +251,7 @@ part(0,.63,-.43,.74,.64,.2,0x372748);part(0,1.77,0,1.16,.19,1.04,0xffdb77)
 part(0,1.43,-.46,.25,.25,.05,0xffef99)
 part(0,.96,0,1,.2,1,0xff5535);part(.23,.66,-.52,.32,.6,.14,0xb32a36);part(.65,.97,0,.1,1.85,.1,0x542e31);part(.65,1.96,0,.3,.36,.3,0xffed91)}}
 if(p){
-for(let e of en)body(e.x/22,e.y/22,0,e.r/14,e.flash>t?0xffffff:[0x873776,0xef643d,0x574195][e.type],Math.atan2(p.x-e.x,p.y-e.y),true)
+effects();for(let e of en)body(e.x/22,e.y/22,0,e.r/14,e.flash>t?0xffffff:e.cold>t?0x63dcff:e.king?[0xca4125,0x3377aa,0x451852][e.k]:[0x873776,0xef643d,0x574195][e.type],Math.atan2(p.x-e.x,p.y-e.y),true)
 for(let o of loot){let a=o.type?.58:.32;box(o.x/22,hill(o.x/22,o.y/22)+.47+.14*S(u*5+o.x),o.y/22,a,a,a,[0x26ffed,0xff3645,0xffdb28,0xdb66ff][o.type],u*3)}
 for(let s of shots)box(s.x/22,hill(s.x/22,s.y/22)+1,s.y/22,.27,.27,.65,0xffed85,Math.PI/2-s.a)
 body(X,Z,alt,p.burst>0?.68:1,p.inv>0?0xffffff:heroes[hero][1],face,false)}
@@ -177,19 +260,22 @@ blocks.instanceMatrix.needsUpdate=true;blocks.instanceColor.needsUpdate=true;ren
 function label(x,y,s,c,size=16){g.fillStyle=c;g.font='bold '+size+'px monospace';g.textAlign='center';g.fillText(s,x,y)}
 function frame(now){
 let d=Math.min(.033,(now-last)/1000);last=now
-if(mode==='run')step(d);else if(!p)yaw=.22*S(now*.00018)
-draw();g.clearRect(0,0,w,h)
+if(mode==='run'){let left=Math.min(.12,(now-(frame.last||now))/1000);while(left>0&&mode==='run'){let slice=Math.min(.024,left);step(slice);left-=slice}}else if(!p)yaw=.22*S(now*.00018)
+frame.last=now;draw();g.clearRect(0,0,w,h)
 if(mode==='run'){
 g.shadowColor='#210f24';g.shadowBlur=3
 for(let o of hits){let v=new T.Vector3(o.x/22,hill(o.x/22,o.y/22)+2+3*(t-o.time),o.y/22).project(cam);if(Math.abs(v.z)<1)label((1+v.x)*w/2,(1-v.y)*h/2,o.num,'#fff484',22)}
+if(zones.some(o=>dist(o)<o.r))label(w/2,h*.33,'SKOCZ LUB UCIEKAJ','#fffda2',18)
 if(t<until)label(w/2,92,notice,'#fff081',18)
 for(let e of en){let a=Math.atan2(e.x-p.x,e.y-p.y)-yaw
 if(dist(e)<170&&C(a)>0)label(w/2+S(a)*72,h*.58+C(a)*62,'◆','#ff5252',12)}
 g.fillStyle='#061320';g.fillRect(10,10,146,52)
 for(let i=0;i<2;i++){g.fillStyle=i?'#52eaca':'#fa667c';g.fillRect(16,16+i*23,134*(i?p.xp/(p.lv+3):Math.max(0,p.hp)/p.max),18)}
 label(83,30,Math.ceil(p.hp)+' / '+p.max,'white',12);label(83,53,'POZ. '+p.lv+'   '+p.xp+'/'+(p.lv+3),'white',12)
-let sec=Math.ceil(180-t);label(w/2+30,32,Math.floor(sec/60)+'∶'+String(sec%60).padStart(2,'0'),'#ffdc84',21);label(w/2+30,54,'☠ '+kills+(p.boost>0?' ⚡':''),'white',14)
+let chief=en.find(e=>e.king)
+if(chief){g.fillStyle='#280f28';g.fillRect(w/2-105,104,210,19);g.fillStyle='#b52947';g.fillRect(w/2-105,104,210*chief.hp/chief.max,19);label(w/2,119,chiefs[chief.k]+' '+chief.hp,'white',14)}
+let sec=Math.max(0,Math.ceil(180-t));label(w/2+30,32,Math.floor(sec/60)+'∶'+String(sec%60).padStart(2,'0'),'#ffdc84',21);label(w/2+30,54,'☠ '+kills+(p.boost>0?' ⚡':''),'white',14)
 dash.textContent=p.cd>0?p.cd.toFixed(1):'ŚLIZG'}
 requestAnimationFrame(frame)}
-onresize();home();requestAnimationFrame(frame)
+window.addEventListener("pagehide",save);onresize();home();requestAnimationFrame(frame)
 </script></html>
