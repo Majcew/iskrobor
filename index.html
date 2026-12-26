@@ -1,0 +1,87 @@
+<!doctype html><html lang=pl><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Iskrobór</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#081621;color:#fff4ce;font:16px system-ui;text-align:center}canvas,main,aside{position:fixed;inset:0}main{background:radial-gradient(ellipse at top,#32556577,#061322dd);display:flex;align-items:center;justify-content:center;overflow:auto;touch-action:pan-y}section{margin:auto;padding:16px;width:min(760px,100%);touch-action:pan-y}
+h1{font:bold clamp(36px,9vw,94px)/1 Georgia;margin:12px 0;text-shadow:0 5px #873923,0 8px #111827;letter-spacing:-.05em}small{color:#8ce5cd;font:bold 12px monospace;letter-spacing:3px}p{color:#c3d6dc;font-size:14px}article{display:flex;gap:12px;margin:26px 0;touch-action:pan-y}button{background:#122c39;color:inherit;border:2px solid #365364;border-radius:16px;padding:14px;cursor:pointer;font:bold 16px system-ui;touch-action:manipulation}article button{flex:1;min-width:0;background:linear-gradient(160deg,#254456,#102132);touch-action:pan-y}button:hover,.on{border-color:var(--c,#ffc467);box-shadow:0 0 25px #ffc46724}.on{background:linear-gradient(#584537,#222837)}b{display:block;color:var(--c);font: bold 24px Georgia;margin:6px}span{font:14px system-ui;color:#d4e4eb}svg{width:112px;max-width:100%;filter:drop-shadow(0 6px #08172788)}.go{background:#ffbf59;border-color:#ffe299;color:#322015;box-shadow:0 5px #ae552c;padding:14px 48px;letter-spacing:2px}aside{pointer-events:none}aside button{pointer-events:auto;position:absolute;right:14px;top:12px}#joy,#dash{position:absolute;top:auto;bottom:22px;border-radius:50%;background:#10233399;border:2px solid #ffffff66;pointer-events:auto}#joy{left:24px;width:108px;height:108px}i{display:block;background:#fff9;width:44px;height:44px;margin:30px;border-radius:50%}#dash{right:24px;width:84px;height:84px;color:#ffca66}[hidden]{display:none!important}
+@media(max-width:600px){article{flex-direction:column;margin:14px 0;gap:7px}article button{text-align:left;padding:9px}svg{width:68px;float:left;margin-right:12px}b{font-size:20px;margin:2px}span{font-size:13px}}
+@media(max-height:500px){svg{width:54px;float:left}h1{font-size:34px;margin:3px}article,p{margin:8px 0}article button{padding:5px}b{font-size:17px}span,p{font-size:12px}.go{padding:8px 35px}}
+</style>
+<canvas id=field></canvas><aside hidden id=hud><button onclick="pause()">Ⅱ</button><div id=joy><i id=stick></i></div><button id=dash>UNIK</button></aside><main id=menu></main>
+<script>
+const g=field.getContext('2d'),R=Math.random,D=Math.hypot,C=Math.cos,S=Math.sin
+let w,h,z,mode,hero=0,p,en,loot,shots,t,kills,spawn,fire,keys={},jx=0,jy=0,id=null,dx=1,dy=0,last=0
+const heroes=[['Żar','#ffb54d','Ognista salwa','Dwa pociski na strzał'],['Runa','#68efd0','Leśna straż','150 HP i regeneracja'],['Zmora','#c59bff','Widmowy grot','Przebija 3 cele i szybszy unik']]
+function portrait(n){return `<svg viewBox="0 0 100 100" fill="var(--c)"><circle cx="50" cy="50" r="44" opacity=".12"/><path d="M8 80L25 40 14 15 38 24 50 6 62 24 86 15 75 40 92 80 50 96Z"/><path fill="#081725" d="M22 59L32 39 50 28 68 39 78 59 50 81Z"/><path d="M31 49L45 54 43 61 34 58ZM69 49L55 54 57 61 66 58Z"/><text x="50" y="31" text-anchor="middle" fill="#152332">${['✦','♣','☾'][n]}</text><path fill="#fff5ce" d="M43 81L50 74 57 81 50 91Z"/></svg>`}
+function panel(label,title,body){mode=label;hud.hidden=true;menu.hidden=false;menu.innerHTML='<section><small>'+label+'</small><h1>'+title+'</h1>'+body+'</section>';reset()}
+function home(){panel('✦  WYBIERZ BOHATERA  ✦','Iskrobór','<p>Przetrwaj 3 minuty w lesie pełnym duchów.</p><article>'+heroes.map(([name,color,a,b],i)=>`<button style="--c:${color}" class="${i===hero?'on':''}" onclick="hero=${i};home()">${portrait(i)}<b>${name}</b>${a}<br><span>${b}</span></button>`).join('')+'</article><button class=go onclick="start()">GRAJ  ▶</button><p>WASD lub joystick · Spacja lub UNIK · Automatyczny ostrzał</p>')}
+function play(){menu.hidden=true;hud.hidden=false;mode='run'}
+function start(){let hp=hero===1?150:100;p={x:0,y:0,hp,max:hp,xp:0,lv:1,dmg:12,count:hero===0?2:1,rate:hero===0?.48:.32,speed:165,mag:95,cd:0,inv:0,burst:0,boost:0,pierce:hero===2?3:1};en=[];loot=[];shots=[];t=kills=spawn=fire=0;play()}
+function pause(){if(mode==='run')panel('ISKROBÓR','Pauza','<p>◆ XP · ♥ Leczenie · ⚡ Szybkostrzelność · ✦ Przyciąganie XP</p><button class=go onclick="play()">Wznów</button> <button onclick="home()">Menu</button>');else if(mode==='ISKROBÓR')play()}
+function reset(){keys={};jx=jy=0;id=null;stick.style.transform=''}
+function evade(){if(mode==='run'&&p.cd<=0){p.cd=hero===2?1.4:2.4;p.inv=.35;p.burst=.16}}
+onkeydown=e=>{keys[e.code]=1;if(!e.repeat){if(e.code==='Escape')pause();if(e.code==='Space'){e.preventDefault();evade()}}}
+onkeyup=e=>keys[e.code]=0
+onblur=()=>{if(mode==='run')pause()}
+dash.onpointerdown=evade
+joy.onpointerdown=e=>{id=e.pointerId;joy.setPointerCapture(id);joy.onpointermove(e)}
+joy.onpointermove=e=>{if(id!==e.pointerId)return;let r=joy.getBoundingClientRect(),x=e.clientX-r.left-54,y=e.clientY-r.top-54,m=Math.max(32,D(x,y));jx=x/m;jy=y/m;stick.style.transform='translate('+jx*32+'px,'+jy*32+'px)'}
+joy.onlostpointercapture=e=>{if(id===e.pointerId)reset()}
+const perks=[
+['Iskra','+5 obrażeń',()=>p.dmg+=5],['Echo','+1 pocisk',()=>p.count++],['Wicher','+20% szybkostrzelności',()=>p.rate/=1.2],['Korzenie','+30 maks. HP i leczenie o 50',()=>p.hp=Math.min(p.max+=30,p.hp+50)],['Wir','+70 zasięgu zbierania',()=>p.mag+=70],['Pęd','+20 szybkości',()=>p.speed+=20],['Igła','+1 przebity cel',()=>p.pierce++]]
+function level(){p.xp-=p.lv+3;p.lv++;let a=perks.slice();panel('POZIOM '+p.lv,'Wybierz dar','<article>'+Array.from({length:3},()=>{let v=a.splice(Math.floor(R()*a.length),1)[0];return `<button onclick="perks[${perks.indexOf(v)}][2]();play()"><b>✦ ${v[0]}</b><span>${v[1]}</span></button>`}).join('')+'</article>')}
+function dist(a){return D(a.x-p.x,a.y-p.y)}
+function step(d){
+t+=d;p.inv-=d;p.cd-=d;p.burst-=d;p.boost-=d
+if(hero===1)p.hp=Math.min(p.max,p.hp+d*1.5)
+let x=jx+ +(keys.KeyD||keys.ArrowRight||0)-(keys.KeyA||keys.ArrowLeft||0),y=jy+ +(keys.KeyS||keys.ArrowDown||0)-(keys.KeyW||keys.ArrowUp||0),m=D(x,y)
+if(m){dx=x/m;dy=y/m}
+let move=d*(p.burst>0?700:p.speed*Math.min(1,m));p.x+=dx*move;p.y+=dy*move
+if((spawn-=d)<=0){spawn=.62/(1+t/45);let a=R()*6.28,type=t>35&&R()<.22?2:t>15&&R()<.35?1:0
+en.push({x:p.x+C(a)*410,y:p.y+S(a)*410,hp:[10,7,38][type]*(1+Math.floor(t/30)*.28),speed:[72,134,48][type]+t*.25,r:[13,9,21][type],type})}
+en=en.filter(e=>dist(e)<750)
+let target
+for(let e of en){let l=dist(e)||1;e.x+=(p.x-e.x)*e.speed*d/l;e.y+=(p.y-e.y)*e.speed*d/l;if(!target||l<dist(target))target=e
+if(l<e.r+12&&p.inv<=0){p.hp-=e.type===2?24:12;p.inv=.7}}
+if((fire-=d)<=0&&target&&dist(target)<350){fire=p.rate*(p.boost>0?.48:1)
+for(let i=0;i<p.count;i++){let a=Math.atan2(target.y-p.y,target.x-p.x)+(i%2?1:-1)*Math.ceil(i/2)*.105;shots.push({x:p.x,y:p.y,a,life:.84,hit:new Set})}}
+for(let s of shots){s.life-=d;s.x+=C(s.a)*510*d;s.y+=S(s.a)*510*d
+for(let e of en)if(e.hp>0&&!s.hit.has(e)&&D(e.x-s.x,e.y-s.y)<e.r+6){s.hit.add(e);e.hp-=p.dmg;e.flash=t+.08
+if(e.hp<=0){kills++;loot.push({x:e.x,y:e.y,type:0});if(kills%9===0)loot.push({x:e.x+15,y:e.y,type:1+Math.floor(R()*3)})}
+if(s.hit.size>=p.pierce){s.life=0;break}}}
+shots=shots.filter(s=>s.life>0);en=en.filter(e=>e.hp>0)
+loot=loot.filter(o=>{let l=dist(o);if(l<20){if(!o.type)p.xp++;else if(o.type===1)p.hp=Math.min(p.max,p.hp+30);else if(o.type===2)p.boost=8;else for(let q of loot)if(!q.type)q.pull=true;return false}
+if(l<p.mag||o.pull){o.pull=true;o.x+=(p.x-o.x)*700*d/l;o.y+=(p.y-o.y)*700*d/l}return true})
+if(p.hp<=0||t>=180)panel('POZIOM '+p.lv,p.hp<=0?'Porażka':'Zwycięstwo','<p>'+Math.floor(t)+' s · Pokonane duchy '+kills+'</p><button class=go onclick="start()">Jeszcze raz</button> <button onclick="home()">Menu</button>')
+else if(p.xp>=p.lv+3)level()
+}
+function circle(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function label(x,y,s,c,size=16){g.fillStyle=c;g.font='bold '+size+'px system-ui';g.textAlign='center';g.fillText(s,x,y)}
+onresize=()=>{w=field.width=innerWidth;h=field.height=innerHeight;z=Math.min(1.45,Math.min(w,h)/530)}
+function frame(now){
+let d=Math.min(.033,(now-last)/1000);last=now
+if(mode==='run')step(d)
+g.fillStyle='#102833';g.fillRect(0,0,w,h)
+g.save();g.translate(w/2,h/2);g.scale(z,z)
+let X=p?.x||0,Y=p?.y||0;g.translate(-X,-Y)
+for(let i=Math.floor((X-w/2/z)/80)-1;i<(X+w/2/z)/80+1;i++)for(let j=Math.floor((Y-h/2/z)/80)-1;j<(Y+h/2/z)/80+1;j++){
+let f=S(i*127+j*343)*7821,x=i*80+f%32,y=j*80+f%26
+circle(x,y,Math.abs(f%30),'#14303a')
+if(f%6>3){for(let k=0;k<3;k++){g.fillStyle=['#091e2b','#113644','#1b4750'][k];g.beginPath();g.moveTo(x-25+k*4,y-k*13);g.lineTo(x,y-38-k*11);g.lineTo(x+25-k*4,y-k*13);g.fill()}}
+else{label(x,y,'〟','#23505a',22);circle(x+20,y+18,1.5,'#79bb99')}}
+if(p){
+for(let o of loot)label(o.x,o.y+5,['◆','♥','⚡','✦'][o.type],['#69f8dc','#ff637d','#ffcd57','#da92ff'][o.type],o.type?24:15)
+for(let e of en){let c=e.flash>t?'white':['#bb5aa1','#f37e60','#9058d0'][e.type]
+circle(e.x,e.y,e.r+3,'#081622');circle(e.x,e.y,e.r,c);circle(e.x,e.y+2,e.r*.77,'#391f42');label(e.x,e.y+5,'••','#ffbc82',e.r)}
+let color=heroes[hero][1]
+for(let s of shots){circle(s.x,s.y,10,color+'44');circle(s.x,s.y,5,color);circle(s.x,s.y,3,'white')}
+circle(X,Y,27,color+'33');circle(X,Y,18,p.inv>0?'white':color);circle(X,Y+3,13,'#091625');label(X,Y+9,'••',color,20);label(X,Y-19,'▾','#fff2c2',19)
+}
+g.restore()
+if(mode==='run'){
+g.fillStyle='#061320';g.fillRect(10,10,146,52)
+for(let i=0;i<2;i++){g.fillStyle=i?'#52eaca':'#fa667c';g.fillRect(16,16+i*23,134*(i?p.xp/(p.lv+3):Math.max(0,p.hp)/p.max),18)}
+label(83,30,Math.ceil(p.hp)+' / '+p.max,'white',12);label(83,53,'POZ. '+p.lv+'   '+p.xp+'/'+(p.lv+3),'white',12)
+let sec=Math.ceil(180-t);label(w/2+30,32,Math.floor(sec/60)+'∶'+String(sec%60).padStart(2,'0'),'#ffdc84',21);label(w/2+30,54,'☠ '+kills+(p.boost>0?' ⚡':''),'white',14)
+dash.textContent=p.cd>0?p.cd.toFixed(1):'UNIK'}
+requestAnimationFrame(frame)}
+onresize();home();requestAnimationFrame(frame)
+</script></html>
